@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Para Ti ❤️</title>
+
+<!--
+  ============================================================
+  PÁGINA DE DISCULPA ROMÁNTICA — Archivo único (HTML+CSS+JS)
+  ============================================================
+  Cómo usarla:
+  1. Busca los comentarios que dicen "EDITA AQUÍ" — ahí van tus
+     textos, fotos, fecha y música.
+  2. Guarda este archivo y ábrelo con doble clic (funciona sin
+     internet, excepto por las tipografías de Google Fonts).
+  3. Para las fotos, coloca los archivos de imagen en la misma
+     carpeta que este HTML y reemplaza los "src" indicados.
+  4. Para la música, coloca un archivo .mp3 en la misma carpeta
+     (ver instrucciones junto a la etiqueta <audio>).
+  ============================================================
+-->
+
+<style>
+  /* ============ FUENTES (Google Fonts) ============ */
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,500&family=Poppins:wght@300;400;500;600&display=swap');
+
+  /* ============ TOKENS DE DISEÑO ============ */
+  :root{
+    --white:#FFFFFF;
+    --blush:#FFF7F4;
+    --pink-pastel:#F6CBD4;
+    --pink-soft:#FBE2E7;
+    --red-soft:#DD7B87;
+    --red-deep:#B85361;
+    --gold-1:#CBA35C;
+    --gold-2:#E4C88A;
+    --plum:#5B2A3A;
+    --plum-2:#7A4B57;
+    --shadow-rose: rgba(184,83,97,0.18);
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+
+  body{
+    margin:0;
+    background: linear-gradient(180deg, var(--blush) 0%, #FFFFFF 40%, var(--blush) 100%);
+    color:var(--plum);
+    font-family:'Poppins', sans-serif;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  h1,h2,h3{
+    font-family:'Playfair Display', serif;
+    margin:0;
+    color:var(--plum);
+  }
+
+  ::selection{ background:var(--pink-pastel); color:var(--plum); }
+
+  a{ color:inherit; }
+
+  /* Respeta preferencia de movimiento reducido */
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important; }
+  }
+
+  /* ============ FONDO FLOTANTE (corazones y pétalos) ============ */
+  .floating-bg{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    overflow:hidden;
+    z-index:1;
+  }
+  .drift{
+    position:absolute;
+    top:-10%;
+    font-size:22px;
+    opacity:0.55;
+    color:var(--red-soft);
+    animation:drift-fall linear infinite;
+    will-change:transform;
+    filter:drop-shadow(0 0 6px rgba(221,123,135,0.25));
+  }
+  .drift.petal{ color:var(--pink-pastel); font-size:16px; }
+  .drift.gold{ color:var(--gold-2); font-size:14px; }
+
+  @keyframes drift-fall{
+    0%{ transform:translateY(-10vh) translateX(0) rotate(0deg); opacity:0; }
+    10%{ opacity:0.6; }
+    90%{ opacity:0.5; }
+    100%{ transform:translateY(110vh) translateX(40px) rotate(360deg); opacity:0; }
+  }
+
+  /* ============ PANTALLA DE BIENVENIDA ============ */
+  .welcome-screen{
+    position:fixed;
+    inset:0;
+    z-index:50;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: radial-gradient(circle at 50% 30%, #FFFFFF 0%, var(--pink-soft) 55%, var(--pink-pastel) 100%);
+    transition: opacity 1s ease, visibility 1s ease, transform 1s ease;
+  }
+  .welcome-screen.hide{
+    opacity:0;
+    visibility:hidden;
+    transform:scale(1.05);
+    pointer-events:none;
+  }
+  .welcome-content{
+    text-align:center;
+    padding:32px;
+    max-width:480px;
+  }
+
+  .big-heart{
+    width:120px;
+    height:120px;
+    margin:0 auto 28px;
+    position:relative;
+    animation: heartbeat 1.8s ease-in-out infinite;
+  }
+  .big-heart svg{ width:100%; height:100%; filter:drop-shadow(0 10px 25px var(--shadow-rose)); }
+
+  @keyframes heartbeat{
+    0%, 100%{ transform:scale(1); }
+    15%{ transform:scale(1.12); }
+    30%{ transform:scale(0.98); }
+    45%{ transform:scale(1.08); }
+    60%{ transform:scale(1); }
+  }
+
+  .welcome-eyebrow{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-size:18px;
+    letter-spacing:0.06em;
+    color:var(--red-deep);
+    margin-bottom:6px;
+  }
+
+  .welcome-content h1{
+    font-size:clamp(30px, 8vw, 44px);
+    font-weight:600;
+    margin-bottom:12px;
+  }
+
+  .welcome-content p{
+    font-family:'Cormorant Garamond', serif;
+    font-size:20px;
+    color:var(--plum-2);
+    margin-bottom:34px;
+    line-height:1.5;
+  }
+
+  .btn-open{
+    font-family:'Poppins', sans-serif;
+    font-size:16px;
+    font-weight:500;
+    letter-spacing:0.04em;
+    padding:16px 40px;
+    border:none;
+    border-radius:999px;
+    background:linear-gradient(135deg, var(--red-soft), var(--red-deep));
+    color:#fff;
+    cursor:pointer;
+    box-shadow:0 12px 30px var(--shadow-rose);
+    transition:transform 0.35s ease, box-shadow 0.35s ease;
+  }
+  .btn-open:hover{ transform:translateY(-3px) scale(1.03); box-shadow:0 16px 36px var(--shadow-rose); }
+  .btn-open:active{ transform:translateY(0) scale(0.98); }
+
+  /* ============ CONTENIDO PRINCIPAL ============ */
+  .main-content{
+    position:relative;
+    z-index:2;
+    max-width:900px;
+    margin:0 auto;
+    padding:0 20px 80px;
+  }
+
+  .section{
+    padding:90px 0 40px;
+    opacity:0;
+    transform:translateY(40px);
+    transition:opacity 1s ease, transform 1s ease;
+  }
+  .section.visible{
+    opacity:1;
+    transform:translateY(0);
+  }
+
+  .section-eyebrow{
+    display:block;
+    text-align:center;
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    color:var(--red-deep);
+    font-size:18px;
+    margin-bottom:8px;
+    letter-spacing:0.05em;
+  }
+
+  .section-title{
+    text-align:center;
+    font-size:clamp(26px, 5vw, 38px);
+    font-weight:600;
+    margin-bottom:46px;
+    position:relative;
+  }
+  .section-title::after{
+    content:'';
+    display:block;
+    width:60px;
+    height:2px;
+    margin:16px auto 0;
+    background:linear-gradient(90deg, transparent, var(--gold-1), transparent);
+  }
+
+  /* ============ BOTÓN DE MÚSICA (flotante) ============ */
+  .music-btn{
+    position:fixed;
+    bottom:24px;
+    right:24px;
+    z-index:40;
+    width:56px;
+    height:56px;
+    border-radius:50%;
+    border:none;
+    background:linear-gradient(135deg, var(--gold-2), var(--gold-1));
+    color:#fff;
+    font-size:22px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    box-shadow:0 8px 20px rgba(203,163,92,0.4);
+    transition:transform 0.3s ease;
+  }
+  .music-btn:hover{ transform:scale(1.08); }
+  .music-btn.playing{ animation:spin-slow 6s linear infinite; }
+  @keyframes spin-slow{ from{ transform:rotate(0deg);} to{ transform:rotate(360deg);} }
+
+  /* ============ CARTA ============ */
+  .letter-paper{
+    background:var(--white);
+    border-radius:18px;
+    padding:44px 34px;
+    box-shadow:0 20px 50px rgba(91,42,58,0.08);
+    border:1px solid rgba(203,163,92,0.25);
+    position:relative;
+  }
+  .letter-paper::before{
+    content:'❦';
+    position:absolute;
+    top:-22px;
+    left:50%;
+    transform:translateX(-50%);
+    background:var(--white);
+    color:var(--gold-1);
+    font-size:26px;
+    padding:0 14px;
+  }
+  .typewriter{
+    font-family:'Cormorant Garamond', serif;
+    font-size:clamp(18px, 2.6vw, 22px);
+    line-height:1.9;
+    color:var(--plum-2);
+    white-space:pre-wrap;
+    min-height:220px;
+  }
+  .typewriter .cursor{
+    display:inline-block;
+    width:2px;
+    background:var(--red-deep);
+    margin-left:2px;
+    animation:blink 0.9s step-end infinite;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+  .signature{
+    display:block;
+    text-align:right;
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-size:22px;
+    color:var(--red-deep);
+    margin-top:18px;
+  }
+
+  /* ============ GALERÍA POLAROID ============ */
+  .gallery{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:28px 22px;
+    padding:10px 0 20px;
+  }
+  .polaroid{
+    background:var(--white);
+    padding:14px 14px 42px;
+    width:190px;
+    box-shadow:0 14px 30px rgba(91,42,58,0.14);
+    border-radius:4px;
+    transition:transform 0.4s ease, box-shadow 0.4s ease;
+    position:relative;
+  }
+  .polaroid:hover{
+    transform:translateY(-10px) rotate(0deg) scale(1.04) !important;
+    box-shadow:0 22px 40px rgba(91,42,58,0.22);
+    z-index:5;
+  }
+  .polaroid img{
+    width:100%;
+    height:190px;
+    object-fit:cover;
+    display:block;
+    background:linear-gradient(135deg, var(--pink-soft), var(--pink-pastel));
+  }
+  .polaroid p{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    text-align:center;
+    margin:12px 0 0;
+    color:var(--plum-2);
+    font-size:15px;
+  }
+
+  /* ============ 10 RAZONES ============ */
+  .reasons-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));
+    gap:18px;
+  }
+  .reason-card{
+    background:var(--white);
+    border-radius:16px;
+    padding:26px 22px;
+    border:1px solid rgba(203,163,92,0.2);
+    box-shadow:0 10px 24px rgba(91,42,58,0.06);
+    cursor:pointer;
+    transition:transform 0.35s ease, box-shadow 0.35s ease, background 0.35s ease;
+    position:relative;
+    overflow:hidden;
+  }
+  .reason-card::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:linear-gradient(135deg, var(--pink-soft), transparent 70%);
+    opacity:0;
+    transition:opacity 0.4s ease;
+  }
+  .reason-card:hover, .reason-card.lit{
+    transform:translateY(-6px);
+    box-shadow:0 18px 34px var(--shadow-rose);
+    border-color:var(--gold-1);
+  }
+  .reason-card:hover::before, .reason-card.lit::before{ opacity:1; }
+  .reason-number{
+    font-family:'Playfair Display', serif;
+    font-style:italic;
+    font-size:15px;
+    color:var(--gold-1);
+    display:block;
+    margin-bottom:8px;
+  }
+  .reason-card p{
+    position:relative;
+    margin:0;
+    font-size:15.5px;
+    line-height:1.55;
+    color:var(--plum-2);
+  }
+
+  /* ============ CONTADOR ============ */
+  .counter-grid{
+    display:flex;
+    justify-content:center;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .counter-box{
+    background:linear-gradient(160deg, var(--white), var(--pink-soft));
+    border-radius:16px;
+    padding:22px 18px;
+    min-width:90px;
+    text-align:center;
+    box-shadow:0 12px 28px rgba(91,42,58,0.08);
+    border:1px solid rgba(203,163,92,0.2);
+  }
+  .counter-number{
+    font-family:'Playfair Display', serif;
+    font-size:clamp(26px, 6vw, 36px);
+    font-weight:700;
+    color:var(--red-deep);
+    display:block;
+  }
+  .counter-label{
+    font-size:12px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--plum-2);
+  }
+  .counter-caption{
+    text-align:center;
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    color:var(--plum-2);
+    margin-top:18px;
+    font-size:18px;
+  }
+
+  /* ============ SECCIÓN FINAL ============ */
+  .final-section{ text-align:center; padding-bottom:60px; }
+  .final-section .section-title::after{ margin:16px auto 0; }
+  .final-lead{
+    font-family:'Cormorant Garamond', serif;
+    font-size:19px;
+    color:var(--plum-2);
+    max-width:520px;
+    margin:0 auto 36px;
+    line-height:1.6;
+  }
+  .btn-forgive{
+    font-family:'Poppins', sans-serif;
+    font-size:18px;
+    font-weight:600;
+    padding:20px 48px;
+    border:none;
+    border-radius:999px;
+    background:linear-gradient(135deg, var(--red-deep), var(--red-soft));
+    color:#fff;
+    cursor:pointer;
+    box-shadow:0 16px 36px var(--shadow-rose);
+    transition:transform 0.35s ease, box-shadow 0.35s ease;
+    animation:pulse-glow 2.4s ease-in-out infinite;
+  }
+  .btn-forgive:hover{ transform:translateY(-3px) scale(1.04); }
+  @keyframes pulse-glow{
+    0%,100%{ box-shadow:0 16px 36px var(--shadow-rose); }
+    50%{ box-shadow:0 16px 46px rgba(184,83,97,0.4); }
+  }
+
+  .final-message{
+    margin-top:46px;
+    opacity:0;
+    max-height:0;
+    overflow:hidden;
+    transition:opacity 1.2s ease, max-height 1.2s ease;
+  }
+  .final-message.show{
+    opacity:1;
+    max-height:600px;
+  }
+  .final-message .promise{
+    font-family:'Playfair Display', serif;
+    font-size:clamp(22px, 4.5vw, 30px);
+    font-weight:600;
+    color:var(--plum);
+    line-height:1.5;
+    margin-bottom:26px;
+  }
+  .final-phrase{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-size:19px;
+    color:var(--red-deep);
+    max-width:460px;
+    margin:0 auto;
+    line-height:1.6;
+    opacity:0;
+    transform:translateY(14px);
+    transition:opacity 1.2s ease 0.6s, transform 1.2s ease 0.6s;
+  }
+  .final-message.show .final-phrase{ opacity:1; transform:translateY(0); }
+
+  footer.made-with{
+    text-align:center;
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    color:var(--plum-2);
+    font-size:14px;
+    opacity:0.7;
+    padding:30px 0 10px;
+  }
+
+  /* ============ LLUVIA DE CORAZONES (confeti) ============ */
+  .heart-rain{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:60;
+    overflow:hidden;
+  }
+  .heart-rain span{
+    position:absolute;
+    top:-8%;
+    font-size:20px;
+    animation:rain-fall linear forwards;
+    color:var(--red-deep);
+  }
+  @keyframes rain-fall{
+    0%{ transform:translateY(0) rotate(0deg); opacity:0; }
+    8%{ opacity:1; }
+    100%{ transform:translateY(112vh) rotate(300deg); opacity:0.9; }
+  }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width:600px){
+    .polaroid{ width:150px; }
+    .polaroid img{ height:150px; }
+    .letter-paper{ padding:32px 20px; }
+    .section{ padding:70px 0 30px; }
+  }
+
+  /* Accesibilidad: foco visible */
+  button:focus-visible{
+    outline:3px solid var(--gold-1);
+    outline-offset:3px;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Fondo animado de corazones y pétalos, se genera con JS -->
+  <div class="floating-bg" id="floatingBg"></div>
+
+  <!-- ============ PANTALLA DE BIENVENIDA ============ -->
+  <section class="welcome-screen" id="welcomeScreen">
+    <div class="welcome-content">
+      <div class="big-heart">
+        <svg viewBox="0 0 32 29" xmlns="http://www.w3.org/2000/svg">
+          <path fill="#DD7B87" d="M23.6,0c-3,0-5.7,1.6-7.6,4.1C14.1,1.6,11.4,0,8.4,0C3.8,0,0,3.7,0,8.3
+            c0,7.4,7.2,12.9,16,20.7c8.8-7.7,16-13.3,16-20.7C32,3.7,28.2,0,23.6,0z"/>
+        </svg>
+      </div>
+      <span class="welcome-eyebrow">Para ti</span>
+      <h1>Antes de que sigas con tu día...</h1>
+      <p>Tengo algo que decirte. Solo tómate un minuto.</p>
+      <button class="btn-open" id="openBtn">Ábreme ❤️</button>
+    </div>
+  </section>
+
+  <!-- ============ CONTENIDO PRINCIPAL ============ -->
+  <main class="main-content" id="mainContent">
+
+    <!-- Botón flotante de música -->
+    <button class="music-btn" id="musicBtn" aria-label="Reproducir música">🎵</button>
+    <!--
+      EDITA AQUÍ (MÚSICA):
+      1. Busca o exporta una canción romántica en formato MP3.
+      2. Nómbrala "musica-romantica.mp3".
+      3. Colócala en la MISMA CARPETA donde guardaste este archivo HTML.
+      4. Si usas otro nombre de archivo, cámbialo también en el "src" de abajo.
+    -->
+    <audio id="bgMusic" loop preload="none">
+      <source src="musica y fotos/musiquita.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- ============ CARTA ============ -->
+    <section class="section letter-section" data-animate>
+      <span class="section-eyebrow">Con el corazón en la mano</span>
+      <h2 class="section-title">Una carta para ti</h2>
+      <div class="letter-paper">
+        <p class="typewriter" id="typewriterText"></p>
+        <span class="signature" id="signatureLine"></span>
+      </div>
+    </section>
+
+    <!-- ============ GALERÍA ============ -->
+    <section class="section gallery-section" data-animate>
+      <span class="section-eyebrow">Recuerdos</span>
+      <h2 class="section-title">Nuestros momentos</h2>
+      <div class="gallery">
+        <!--
+          EDITA AQUÍ (FOTOS):
+          Reemplaza cada "src" por el nombre de tu foto (colócala en la
+          misma carpeta que este HTML) y cambia el texto debajo de cada una.
+          Puedes agregar o quitar tarjetas .polaroid libremente.
+        -->
+        <div class="polaroid" style="transform:rotate(-6deg)">
+          <img src="musica y fotos/ella.jpeg" alt="Foto de recuerdo 1">
+          <p>Te amo mi vida</p>
+        </div>
+        <div class="polaroid" style="transform:rotate(4deg)">
+          <img src="musica y fotos/ella y yo (2).jpeg" alt="Foto de recuerdo 2">
+          <p>Eres lo mejor del mundo</p>
+        </div>
+        <div class="polaroid" style="transform:rotate(-3deg)">
+          <img src="musica y fotos/uno (3).jpeg" alt="Foto de recuerdo 3">
+          <p>Mi amorcita hermosa</p>
+        </div>
+        <div class="polaroid" style="transform:rotate(5deg)">
+          <img src="musica y fotos/ella y yo (1).jpeg" alt="Foto de recuerdo 4">
+          <p>Cuando me tomastes distraido</p>
+        </div>
+        <div class="polaroid" style="transform:rotate(-5deg)">
+          <img src="musica y fotos/uno (5).jpeg" alt="Foto de recuerdo 5">
+          <p>Mi foto favorita</p>
+        </div>
+        <div class="polaroid" style="transform:rotate(3deg)">
+          <img src="musica y fotos/yo.jpeg" alt="Foto de recuerdo 6">
+          <p>desde que te vi eres muy hermosa</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 10 RAZONES ============ -->
+    <section class="section reasons-section" data-animate>
+      <span class="section-eyebrow">Pequeñas grandes cosas</span>
+      <h2 class="section-title">10 razones por las que te amo</h2>
+      <!--
+        EDITA AQUÍ (RAZONES):
+        Cambia el texto dentro de cada <p> por tu propia razón.
+      -->
+      <div class="reasons-grid">
+        <div class="reason-card"><span class="reason-number">01</span><p>Eres la mujer mas hermosa que jamas habia conocido, tu belleza es indescriptible tu eres 
+          muy hermosa y tiempre seras la niiña mas hermosa y que solo tendre ojos para ti</p></div>
+        <div class="reason-card"><span class="reason-number">02</span><p>Amoo tu personalidad, tu personalidad es algo que amo de ti, eres amable, graciosa, y sobretodo comprensible de formma que digamos que si tengo sueño tu me entendas 
+          y me mandes a mimir cosa que enserio valoro mucho porque yo en veces soy alguien muy ocupado y por ende aveces lo que deseo es dormir</p></div>
+        <div class="reason-card"><span class="reason-number">03</span><p>Te preocupas por mi y eso me hace sentir amado y valorado</p></div>
+        <div class="reason-card"><span class="reason-number">04</span><p>Tu fisico, que te puedo decir, solo puedo decir que es perfecto para mi, tu fisico es una belleza 
+          y una reliquia unica que solo yo valoraria y solo yo lo amaria con toda mi alma de forma que yo me quede mirandote solo a tii y a nadie mas</p></div>
+        <div class="reason-card"><span class="reason-number">05</span><p>Eres inteligente y eso me fascina porque tu te estas preprarando para algo increhible en la vida y yo siiempre estare orgulloso de ti mi amor</p></div>
+        <div class="reason-card"><span class="reason-number">06</span><p>Te amo porque eres graciosa y pues eso me divierte </p></div>
+        <div class="reason-card"><span class="reason-number">07</span><p>Tu en verdad me amas, jamas habia visto a nadie que me quisiera tanto como tu y creme que tu vale millones para mii, yo estariia dispuesto de todo para estar a tu lado amor</p></div>
+        <div class="reason-card"><span class="reason-number">08</span><p>Eres alguien que esta dispuesta a sacrificar por mi, amor desde que me invitastes al ir a los talleres y te diera las rosas y aun asi te la llevas aunque tal vez te digan algo, 
+          es algo que creme desde tus ojos sos capaz de todo por mi y por eso enserio lo valoro de corazon y yo te amare con toda mi alma</p></div>
+        <div class="reason-card"><span class="reason-number">09</span><p>Me gustas y siempre me gustaras por siempre y para siempre mi amor</p></div>
+        <div class="reason-card"><span class="reason-number">10</span><p>Amo todos tus gustos mi vida y por eso yo ya se que es lo que te gusta y asi no me quiebro la cabeza para adivinar que darte de regalo jsjs</p></div>
+      </div>
+    </section>
+
+    <!-- ============ CONTADOR ============ -->
+    <section class="section counter-section" data-animate>
+      <span class="section-eyebrow">Desde el primer día</span>
+      <h2 class="section-title">Tiempo juntos</h2>
+      <div class="counter-grid">
+        <div class="counter-box"><span class="counter-number" id="cDays">0</span><span class="counter-label">Días</span></div>
+        <div class="counter-box"><span class="counter-number" id="cHours">0</span><span class="counter-label">Horas</span></div>
+        <div class="counter-box"><span class="counter-number" id="cMins">0</span><span class="counter-label">Min</span></div>
+        <div class="counter-box"><span class="counter-number" id="cSecs">0</span><span class="counter-label">Seg</span></div>
+      </div>
+      <p class="counter-caption">Y quiero que sigan sumando muchos más.</p>
+    </section>
+
+    <!-- ============ FINAL ============ -->
+    <section class="section final-section" data-animate>
+      <span class="section-eyebrow">Lo único que quiero saber</span>
+      <h2 class="section-title">Antes de terminar...</h2>
+      <p class="final-lead">
+        <!-- EDITA AQUÍ (TEXTO PREVIO AL BOTÓN, opcional) -->
+        Sé que me equivoqué y quiero hacerlo mejor. Solo dime una cosa.
+      </p>
+      <button class="btn-forgive" id="forgiveBtn">¿Me perdonas? ❤️</button>
+
+      <div class="final-message" id="finalMessage">
+        <p class="promise">Prometo cuidar tu corazón y nunca volver a hacerte sentir así. Te amo muchísimo ❤️</p>
+        <p class="final-phrase">Eres la persona más importante de mi vida. Gracias por darme la oportunidad de seguir aprendiendo a amarte mejor.</p>
+      </div>
+    </section>
+
+    <footer class="made-with">hecho con amor, para ti</footer>
+  </main>
+
+  <!-- Contenedor de la lluvia de corazones final -->
+  <div class="heart-rain" id="heartRain"></div>
+
+<script>
+/* ============================================================
+   JAVASCRIPT — toda la interactividad de la página
+   ============================================================ */
+
+// ---------- 1. Fondo flotante (corazones y pétalos) ----------
+(function initFloatingBackground(){
+  const container = document.getElementById('floatingBg');
+  const symbols = ['❤','❤','♥','✿','❀'];
+  const count = window.innerWidth < 600 ? 16 : 26;
+
+  for(let i=0;i<count;i++){
+    const el = document.createElement('span');
+    const symbol = symbols[Math.floor(Math.random()*symbols.length)];
+    el.textContent = symbol;
+
+    let cls = 'drift';
+    const roll = Math.random();
+    if(roll < 0.4) cls += ' petal';
+    else if(roll < 0.55) cls += ' gold';
+    el.className = cls;
+
+    el.style.left = Math.random()*100 + 'vw';
+    el.style.fontSize = (12 + Math.random()*16) + 'px';
+    el.style.animationDuration = (10 + Math.random()*14) + 's';
+    el.style.animationDelay = (Math.random()*14) + 's';
+    container.appendChild(el);
+  }
+})();
+
+// ---------- 2. Pantalla de bienvenida ----------
+const welcomeScreen = document.getElementById('welcomeScreen');
+const openBtn = document.getElementById('openBtn');
+const bgMusic = document.getElementById('bgMusic');
+const musicBtn = document.getElementById('musicBtn');
+
+openBtn.addEventListener('click', () => {
+  welcomeScreen.classList.add('hide');
+  document.body.style.overflow = 'auto';
+
+  // Intenta iniciar la música automáticamente al abrir (algunos
+  // navegadores bloquean el autoplay hasta que el usuario interactúa;
+  // como esto ocurre tras un clic, normalmente sí se permite).
+  bgMusic.play().then(() => {
+    musicBtn.textContent = '⏸';
+    musicBtn.classList.add('playing');
+  }).catch(() => {
+    // Si el navegador bloquea el autoplay, el botón quedará listo
+    // para que ella misma inicie la música manualmente.
+    musicBtn.textContent = '🎵';
+  });
+
+  runTypewriter();
+});
+
+// Bloquea el scroll de fondo mientras se ve la bienvenida
+document.body.style.overflow = 'hidden';
+
+// ---------- 3. Botón de música ----------
+musicBtn.addEventListener('click', () => {
+  if(bgMusic.paused){
+    bgMusic.play().catch(()=>{});
+    musicBtn.textContent = '⏸';
+    musicBtn.classList.add('playing');
+  } else {
+    bgMusic.pause();
+    musicBtn.textContent = '🎵';
+    musicBtn.classList.remove('playing');
+  }
+});
+
+// ---------- 4. Efecto máquina de escribir para la carta ----------
+/*
+  EDITA AQUÍ (TU CARTA):
+  Escribe tu propio mensaje de disculpa dentro de las comillas.
+  Usa "\n\n" para dejar un espacio entre párrafos.
+*/
+const LETTER_TEXT =
+`Mi amor,
+Antes que leas la carta quiero que sepas que te amo con todo mi corazón y que jamás quise hacerte sentir mal. Sé que No medi mis palabras y hice que te lastimé, y por eso quiero pedirte perdón de todo corazón. No hay excusa para lo que pasó, y lamento profundamente haberte hecho sentir así.
+
+Quiero que sepas que estoy dispuesto a aprender de mis errores y a hacer todo lo posible para que esto no vuelva a suceder. Eres la persona más importante en mi vida, y  prometo enserio no volver a hacerte sentir así. 
+
+Quiero que confíes en mí y que me des la oportunidad de demostrarte que puedo ser mejor para ti. Te amo y siempre te amaré, y espero que podamos superar esto juntos. Gracias por tu amor y sinceridad y enserio perdoname por la broma que te hice,
+
+ahora si puedes leer la carta y espero que me perdones. Te amo mi cuchurrumin`;
+
+const SIGNATURE = "Con todo mi amor."; // EDITA AQUÍ tu firma
+
+let typewriterStarted = false;
+function runTypewriter(){
+  if(typewriterStarted) return;
+  typewriterStarted = true;
+
+  const el = document.getElementById('typewriterText');
+  const sig = document.getElementById('signatureLine');
+  let i = 0;
+  const speed = 28; // milisegundos por caracter
+
+  el.innerHTML = '<span class="cursor">&nbsp;</span>';
+
+  function typeChar(){
+    if(i < LETTER_TEXT.length){
+      const chunk = LETTER_TEXT.slice(0, i+1);
+      el.innerHTML = chunk.replace(/\n/g,'<br>') + '<span class="cursor">&nbsp;</span>';
+      i++;
+      setTimeout(typeChar, speed);
+    } else {
+      el.innerHTML = LETTER_TEXT.replace(/\n/g,'<br>');
+      sig.textContent = '— ' + SIGNATURE;
+    }
+  }
+  setTimeout(typeChar, 600);
+}
+
+// ---------- 5. Contador de tiempo juntos ----------
+/*
+  EDITA AQUÍ (FECHA):
+  Cambia el año, mes y día por la fecha en que empezaron su relación.
+  Formato: new Date(AÑO, MES-1, DÍA)  -> el mes empieza en 0 (enero=0)
+*/
+const START_DATE = new Date(2026, 5, 25);
+
+function updateCounter(){
+  const now = new Date();
+  let diff = now - START_DATE;
+  if(diff < 0) diff = 0;
+
+  const days = Math.floor(diff / (1000*60*60*24));
+  const hours = Math.floor((diff / (1000*60*60)) % 24);
+  const mins = Math.floor((diff / (1000*60)) % 60);
+  const secs = Math.floor((diff / 1000) % 60);
+
+  document.getElementById('cDays').textContent = days;
+  document.getElementById('cHours').textContent = String(hours).padStart(2,'0');
+  document.getElementById('cMins').textContent = String(mins).padStart(2,'0');
+  document.getElementById('cSecs').textContent = String(secs).padStart(2,'0');
+}
+updateCounter();
+setInterval(updateCounter, 1000);
+
+// ---------- 6. Tarjetas de razones (iluminar al tocar, para móvil) ----------
+document.querySelectorAll('.reason-card').forEach(card => {
+  card.addEventListener('click', () => {
+    card.classList.toggle('lit');
+  });
+});
+
+// ---------- 7. Animación al hacer scroll (aparición de secciones) ----------
+const animatedSections = document.querySelectorAll('[data-animate]');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.15 });
+animatedSections.forEach(sec => observer.observe(sec));
+
+// ---------- 8. Botón final "¿Me perdonas?" ----------
+const forgiveBtn = document.getElementById('forgiveBtn');
+const finalMessage = document.getElementById('finalMessage');
+const heartRainContainer = document.getElementById('heartRain');
+
+forgiveBtn.addEventListener('click', () => {
+  finalMessage.classList.add('show');
+  forgiveBtn.style.display = 'none';
+  launchHeartRain();
+  finalMessage.scrollIntoView({ behavior:'smooth', block:'center' });
+});
+
+function launchHeartRain(){
+  const total = 60;
+  for(let i=0;i<total;i++){
+    setTimeout(() => {
+      const heart = document.createElement('span');
+      heart.textContent = Math.random() > 0.5 ? '❤' : '💗';
+      heart.style.left = Math.random()*100 + 'vw';
+      heart.style.fontSize = (16 + Math.random()*20) + 'px';
+      heart.style.animationDuration = (2.5 + Math.random()*2.5) + 's';
+      heartRainContainer.appendChild(heart);
+      setTimeout(() => heart.remove(), 6000);
+    }, i * 80);
+  }
+}
+</script>
+</body>
+</html>
